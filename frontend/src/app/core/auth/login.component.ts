@@ -65,7 +65,7 @@ export class LoginComponent {
         this.store.dispatch(loginSuccess({ user: res.user, token: res.token }));
         this.router.navigate(['/dashboard']);
       },
-      error: () => { this.loading = false; this.snackBar.open('Invalid credentials', 'Close', { duration: 3000 }); }
+      error: (err) => { this.loading = false; console.error('Login error:', err); this.snackBar.open('Error: ' + (err?.error?.error || err?.message || err?.status || 'Unknown'), 'Close', { duration: 5000 }); }
     });
   }
 }
