@@ -1,0 +1,31 @@
+version: 1.0
+
+application:
+  name: ExpensoTrack
+  business_criticality: HIGH
+
+scan:
+  type: STATIC
+  language: CSHARP
+  sandbox: false
+
+policy:
+  name: "ExpensoTrack Security Policy"
+  fail_on_severity: VERY_HIGH
+  fail_on_cwe: true
+
+upload:
+  include:
+    - "src/**/*.cs"
+    - "src/**/*.csproj"
+  exclude:
+    - "src/**/obj/**"
+    - "src/**/bin/**"
+    - "src/**Tests**"
+    - "frontend/**"
+
+notifications:
+  slack:
+    enabled: false
+  email:
+    enabled: true

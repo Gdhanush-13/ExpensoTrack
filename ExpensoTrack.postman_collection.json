@@ -1,0 +1,74 @@
+{
+  "info": {
+    "name": "ExpensoTrack API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://localhost:7001/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [{ "listen": "test", "script": { "exec": ["var json = pm.response.json();", "pm.globals.set('token', json.token);", "pm.test('Status 200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"admin@expensotrack.com\",\"password\":\"Password123!\"}" }, "url": "{{baseUrl}}/auth/login" }
+        },
+        {
+          "name": "Login (Manager)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"john.manager@expensotrack.com\",\"password\":\"Password123!\"}" }, "url": "{{baseUrl}}/auth/login" }
+        },
+        {
+          "name": "Login (Employee)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"alice@expensotrack.com\",\"password\":\"Password123!\"}" }, "url": "{{baseUrl}}/auth/login" }
+        },
+        {
+          "name": "Refresh Token",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"token\":\"{{token}}\",\"refreshToken\":\"{{refreshToken}}\"}" }, "url": "{{baseUrl}}/auth/refresh" }
+        }
+      ]
+    },
+    {
+      "name": "Expenses",
+      "item": [
+        { "name": "Get All Expenses", "request": { "method": "GET", "url": "{{baseUrl}}/expenses" } },
+        { "name": "Get My Expenses", "request": { "method": "GET", "url": "{{baseUrl}}/expenses/my" } },
+        { "name": "Get Expense by ID", "request": { "method": "GET", "url": "{{baseUrl}}/expenses/1" } },
+        { "name": "Create Expense", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Conference Ticket\",\"amount\":599.99,\"categoryId\":4,\"description\":\"Annual tech conference\"}" }, "url": "{{baseUrl}}/expenses" } },
+        { "name": "Update Expense", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"title\":\"Updated Expense\",\"amount\":750,\"categoryId\":1,\"description\":\"Updated\"}" }, "url": "{{baseUrl}}/expenses/1" } },
+        { "name": "Delete Expense", "request": { "method": "DELETE", "url": "{{baseUrl}}/expenses/1" } },
+        { "name": "Approve Expense", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"comments\":\"Approved - looks good\"}" }, "url": "{{baseUrl}}/expenses/2/approve" } },
+        { "name": "Reject Expense", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"comments\":\"Over budget\"}" }, "url": "{{baseUrl}}/expenses/3/reject" } }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "Department Summary", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/department-summary" } },
+        { "name": "Monthly Trends", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/monthly-trends?year=2024" } },
+        { "name": "Pending Approvals", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/pending-approvals/2" } },
+        { "name": "Top Spenders", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/top-spenders?count=5" } }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        { "name": "Expense Summary", "request": { "method": "GET", "url": "{{baseUrl}}/reports/expense-summary" } },
+        { "name": "Monthly Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/monthly?year=2024" } },
+        { "name": "Top Spenders Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/top-spenders?count=10" } }
+      ]
+    },
+    {
+      "name": "Users (Admin)",
+      "item": [
+        { "name": "Get All Users", "request": { "method": "GET", "url": "{{baseUrl}}/users" } },
+        { "name": "Get User by ID", "request": { "method": "GET", "url": "{{baseUrl}}/users/1" } },
+        { "name": "Create User", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"newuser@expensotrack.com\",\"password\":\"Str0ng!Pass\",\"firstName\":\"New\",\"lastName\":\"User\",\"roleId\":0,\"departmentId\":1}" }, "url": "{{baseUrl}}/users" } },
+        { "name": "Delete User", "request": { "method": "DELETE", "url": "{{baseUrl}}/users/10" } }
+      ]
+    }
+  ]
+}

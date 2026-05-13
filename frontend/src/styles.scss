@@ -1,0 +1,20 @@
+@use '@angular/material' as mat;
+
+html, body { height: 100%; margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$teal-palette);
+$theme: mat.define-light-theme((color: (primary: $primary, accent: $accent)));
+@include mat.all-component-themes($theme);
+
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.mat-toolbar { position: sticky; top: 0; z-index: 1000; }
+.spacer { flex: 1 1 auto; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 24px; margin-top: 24px; }
+.stat-card { text-align: center; padding: 24px; }
+.stat-card h2 { font-size: 2.5rem; margin: 0; color: #3f51b5; }
+.stat-card p { color: #666; margin: 8px 0 0; }
+.full-width { width: 100%; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.chart-container { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; }

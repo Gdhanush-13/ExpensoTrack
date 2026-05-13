@@ -1,0 +1,62 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{8B6F9635-2C9E-4000-98F6-52C13BBF6577}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpensoTrack.Domain", "src\ExpensoTrack.Domain\ExpensoTrack.Domain.csproj", "{1C26294B-B7E1-4474-8DAF-CD010A6BB1E2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpensoTrack.Application", "src\ExpensoTrack.Application\ExpensoTrack.Application.csproj", "{7258721C-0633-420A-AB60-277FF154407A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpensoTrack.Infrastructure", "src\ExpensoTrack.Infrastructure\ExpensoTrack.Infrastructure.csproj", "{4E8AB43F-583E-40D7-974F-6A0B98ACCB37}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpensoTrack.API", "src\ExpensoTrack.API\ExpensoTrack.API.csproj", "{65C759CD-5E89-4E42-AB7A-0901B412E46B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpensoTrack.Web", "src\ExpensoTrack.Web\ExpensoTrack.Web.csproj", "{29DCC84D-E701-4364-BB50-1FF1EA741119}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ExpensoTrack.Tests", "src\ExpensoTrack.Tests\ExpensoTrack.Tests.csproj", "{583EC90E-6963-49EC-AF8D-0C2F83CCFC1A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1C26294B-B7E1-4474-8DAF-CD010A6BB1E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C26294B-B7E1-4474-8DAF-CD010A6BB1E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C26294B-B7E1-4474-8DAF-CD010A6BB1E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C26294B-B7E1-4474-8DAF-CD010A6BB1E2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7258721C-0633-420A-AB60-277FF154407A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7258721C-0633-420A-AB60-277FF154407A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7258721C-0633-420A-AB60-277FF154407A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7258721C-0633-420A-AB60-277FF154407A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E8AB43F-583E-40D7-974F-6A0B98ACCB37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E8AB43F-583E-40D7-974F-6A0B98ACCB37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E8AB43F-583E-40D7-974F-6A0B98ACCB37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E8AB43F-583E-40D7-974F-6A0B98ACCB37}.Release|Any CPU.Build.0 = Release|Any CPU
+		{65C759CD-5E89-4E42-AB7A-0901B412E46B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65C759CD-5E89-4E42-AB7A-0901B412E46B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65C759CD-5E89-4E42-AB7A-0901B412E46B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65C759CD-5E89-4E42-AB7A-0901B412E46B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{29DCC84D-E701-4364-BB50-1FF1EA741119}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29DCC84D-E701-4364-BB50-1FF1EA741119}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29DCC84D-E701-4364-BB50-1FF1EA741119}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29DCC84D-E701-4364-BB50-1FF1EA741119}.Release|Any CPU.Build.0 = Release|Any CPU
+		{583EC90E-6963-49EC-AF8D-0C2F83CCFC1A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{583EC90E-6963-49EC-AF8D-0C2F83CCFC1A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{583EC90E-6963-49EC-AF8D-0C2F83CCFC1A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{583EC90E-6963-49EC-AF8D-0C2F83CCFC1A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{1C26294B-B7E1-4474-8DAF-CD010A6BB1E2} = {8B6F9635-2C9E-4000-98F6-52C13BBF6577}
+		{7258721C-0633-420A-AB60-277FF154407A} = {8B6F9635-2C9E-4000-98F6-52C13BBF6577}
+		{4E8AB43F-583E-40D7-974F-6A0B98ACCB37} = {8B6F9635-2C9E-4000-98F6-52C13BBF6577}
+		{65C759CD-5E89-4E42-AB7A-0901B412E46B} = {8B6F9635-2C9E-4000-98F6-52C13BBF6577}
+		{29DCC84D-E701-4364-BB50-1FF1EA741119} = {8B6F9635-2C9E-4000-98F6-52C13BBF6577}
+		{583EC90E-6963-49EC-AF8D-0C2F83CCFC1A} = {8B6F9635-2C9E-4000-98F6-52C13BBF6577}
+	EndGlobalSection
+EndGlobal
