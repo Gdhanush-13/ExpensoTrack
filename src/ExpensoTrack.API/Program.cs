@@ -8,6 +8,7 @@ using Microsoft.OpenApi.Models;
 using Serilog;
 using ExpensoTrack.API.Middleware;
 using ExpensoTrack.Application.Mappings;
+using Microsoft.EntityFrameworkCore;
 using ExpensoTrack.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -86,6 +87,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Auto-migrate database on startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ExpensoTrack.Infrastructure.Data.ApplicationDbContext>();
+    db.Database.Migrate();
+}
 
 // Middleware pipeline
 app.UseMiddleware<SecurityHeadersMiddleware>();

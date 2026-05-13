@@ -30,7 +30,7 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<Department>(entity =>
         {
-            entity.Property(e => e.BudgetLimit).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.BudgetLimit).HasConversion<double>();
             entity.HasOne(e => e.Manager)
                   .WithMany()
                   .HasForeignKey(e => e.ManagerId)
@@ -39,7 +39,7 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<Expense>(entity =>
         {
-            entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Amount).HasConversion<double>();
             entity.Property(e => e.Status).HasConversion<int>();
             entity.HasOne(e => e.User)
                   .WithMany(u => u.Expenses)
@@ -53,7 +53,7 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<ExpenseCategory>(entity =>
         {
-            entity.Property(e => e.MaxLimit).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.MaxLimit).HasConversion<double>();
         });
 
         modelBuilder.Entity<ApprovalWorkflow>(entity =>
@@ -75,9 +75,9 @@ public class ApplicationDbContext : DbContext
     private static void SeedData(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Department>().HasData(
-            new Department { Id = 1, Name = "Engineering", BudgetLimit = 50000m, ManagerId = 2 },
-            new Department { Id = 2, Name = "Marketing", BudgetLimit = 30000m, ManagerId = 5 },
-            new Department { Id = 3, Name = "Finance", BudgetLimit = 25000m, ManagerId = 8 }
+            new Department { Id = 1, Name = "Engineering", BudgetLimit = 50000m },
+            new Department { Id = 2, Name = "Marketing", BudgetLimit = 30000m },
+            new Department { Id = 3, Name = "Finance", BudgetLimit = 25000m }
         );
 
         modelBuilder.Entity<ExpenseCategory>().HasData(
