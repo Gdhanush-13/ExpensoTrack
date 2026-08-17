@@ -81,11 +81,15 @@ dotnet restore
 dotnet build
 dotnet run --project src/ExpensoTrack.API
 
-# Frontend
+# Frontend (the development proxy forwards /api to http://localhost:5045)
 cd frontend
 npm install
-ng serve
+npm run lint
+npm run build
+npm start
 ```
+
+The Development API profile uses the checked-in SQLite database. Production SQL Server deployments keep using the stored-procedure analytics path; local SQLite runs use the equivalent EF Core analytics queries.
 
 ### Run in 3 Commands
 ```bash

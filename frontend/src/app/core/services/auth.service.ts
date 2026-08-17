@@ -27,10 +27,29 @@ export class AuthService {
     localStorage.setItem('refreshToken', res.refreshToken);
     localStorage.setItem('user', JSON.stringify(res.user));
   }
-  clearSession(): void { localStorage.clear(); }
+  clearSession(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('user');
+  }
   getUser(): UserInfo | null {
     const u = localStorage.getItem('user');
-    return u ? JSON.parse(u) : null;
+    if (!u) return null;
+    try { return JSON.parse(u) as UserInfo; } catch { this.clearSession(); return null; }
   }
-  isLoggedIn(): boolean { return !!this.getToken(); }
+  isLoggedIn(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+        this.clearSession();
+        return false;
+      }
+    } catch {
+      this.clearSession();
+      return false;
+    }
+    return true;
+  }
 }

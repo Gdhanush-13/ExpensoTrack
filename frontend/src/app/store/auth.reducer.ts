@@ -14,7 +14,12 @@ const initialState: AuthState = {
 export const authReducer = createReducer(
   initialState,
   on(loginSuccess, (state, { user, token }) => ({ ...state, user, token, isAuthenticated: true })),
-  on(logout, () => { localStorage.clear(); return { user: null, token: null, isAuthenticated: false }; })
+  on(logout, () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('user');
+    return { user: null, token: null, isAuthenticated: false };
+  })
 );
 
 const selectAuth = createFeatureSelector<AuthState>('auth');

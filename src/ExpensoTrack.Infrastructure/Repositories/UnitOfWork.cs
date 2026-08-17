@@ -22,7 +22,7 @@ public class UnitOfWork : IUnitOfWork
     public IExpenseRepository Expenses => _expenses ??= new ExpenseRepository(_context);
     public IUserRepository Users => _users ??= new UserRepository(_context);
     public IApprovalRepository Approvals => _approvals ??= new ApprovalRepository(_context);
-    public IDashboardRepository Dashboard => _dashboard ??= new DashboardRepository(_configuration);
+    public IDashboardRepository Dashboard => _dashboard ??= new DashboardRepository(_configuration, _context);
 
     public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
 

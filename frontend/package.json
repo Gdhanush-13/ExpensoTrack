@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "tsc -p tsconfig.app.json --noEmit"
   },
   "private": true,
   "dependencies": {
@@ -24,7 +24,7 @@
     "@ngrx/store": "^17.1.0",
     "@ngrx/store-devtools": "^17.1.0",
     "apexcharts": "^3.45.0",
-    "ng-apexcharts": "1.12.0",
+    "ng-apexcharts": "1.10.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.6.0",
     "zone.js": "~0.14.0"

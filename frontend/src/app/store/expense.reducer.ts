@@ -16,3 +16,4 @@ export const expenseReducer = createReducer(
 const selectExpenseState = createFeatureSelector<ExpenseState>('expenses');
 export const selectAllExpenses = createSelector(selectExpenseState, s => s.expenses);
 export const selectExpensesLoading = createSelector(selectExpenseState, s => s.loading);
+export const selectExpensesError = createSelector(selectExpenseState, s => s.error);
