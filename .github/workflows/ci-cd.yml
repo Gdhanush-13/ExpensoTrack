@@ -10,7 +10,6 @@ env:
   DOTNET_VERSION: '8.0.x'
   NODE_VERSION: '20.x'
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   build-and-test:
@@ -30,7 +29,10 @@ jobs:
         run: dotnet build ExpensoTrack.sln --configuration Release --no-restore
 
       - name: Run tests with coverage
-        run: dotnet test ExpensoTrack.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --results-directory ./coverage
+        run: >-
+          dotnet test ExpensoTrack.sln --configuration Release --no-build
+          --collect:"XPlat Code Coverage" --results-directory ./coverage
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -38,10 +40,82 @@ jobs:
           name: coverage-report
           path: ./coverage
 
-  sonarqube:
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Type-check frontend
+        working-directory: ./frontend
+        run: npm run lint
+
+      - name: Build frontend
+        working-directory: ./frontend
+        run: npm run build
+
+  security-config:
     needs: build-and-test
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
+    outputs:
+      sonar_enabled: ${{ steps.detect.outputs.sonar_enabled }}
+      veracode_enabled: ${{ steps.detect.outputs.veracode_enabled }}
+      deploy_enabled: ${{ steps.detect.outputs.deploy_enabled }}
+    steps:
+      - name: Detect optional integration configuration
+        id: detect
+        shell: bash
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          VERACODE_API_ID: ${{ secrets.VERACODE_API_ID }}
+          VERACODE_API_KEY: ${{ secrets.VERACODE_API_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          sonar_enabled=false
+          veracode_enabled=false
+          deploy_enabled=false
+
+          if [[ -n "$SONAR_TOKEN" && -n "$SONAR_HOST_URL" ]]; then
+            sonar_enabled=true
+          fi
+          if [[ -n "$VERACODE_API_ID" && -n "$VERACODE_API_KEY" ]]; then
+            veracode_enabled=true
+          fi
+          if [[ -n "$AWS_ACCESS_KEY_ID" && -n "$AWS_SECRET_ACCESS_KEY" && -n "$CLOUDFRONT_DISTRIBUTION_ID" ]]; then
+            deploy_enabled=true
+          fi
+
+          echo "sonar_enabled=$sonar_enabled" >> "$GITHUB_OUTPUT"
+          echo "veracode_enabled=$veracode_enabled" >> "$GITHUB_OUTPUT"
+          echo "deploy_enabled=$deploy_enabled" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Optional integrations"
+            echo "| Integration | Status |"
+            echo "| --- | --- |"
+            if [[ "$sonar_enabled" == true ]]; then
+              echo "| SonarQube | enabled |"
+            else
+              echo "| SonarQube | skipped (SONAR_TOKEN/SONAR_HOST_URL not configured) |"
+            fi
+            if [[ "$veracode_enabled" == true ]]; then
+              echo "| Veracode | enabled |"
+            else
+              echo "| Veracode | skipped (VERACODE_API_ID/VERACODE_API_KEY not configured) |"
+            fi
+            if [[ "$deploy_enabled" == true ]]; then
+              echo "| AWS deployment | enabled |"
+            else
+              echo "| AWS deployment | skipped (AWS deployment secrets not configured) |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  sonarqube:
+    needs: [build-and-test, security-config]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && needs.security-config.outputs.sonar_enabled == 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +129,15 @@ jobs:
       - name: Install SonarScanner
         run: dotnet tool install --global dotnet-sonarscanner
 
+      - name: Validate SonarQube configuration
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        run: |
+          if [[ ! "$SONAR_HOST_URL" =~ ^https?:// ]]; then
+            echo "SONAR_HOST_URL must be an http(s) URL." >&2
+            exit 1
+          fi
+
       - name: SonarQube Scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -65,9 +148,9 @@ jobs:
           dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
   veracode:
-    needs: build-and-test
+    needs: [build-and-test, security-config]
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.security-config.outputs.veracode_enabled == 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -89,7 +172,7 @@ jobs:
           filepath: 'expensotrack-veracode.zip'
           vid: ${{ secrets.VERACODE_API_ID }}
           vkey: ${{ secrets.VERACODE_API_KEY }}
-          scanpolcy: 'ExpensoTrack Security Policy'
+          policy: 'ExpensoTrack Security Policy'
 
   docker:
     needs: build-and-test
@@ -108,6 +191,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Normalize image name
+        id: image
+        shell: bash
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
@@ -115,20 +203,36 @@ jobs:
           file: ./infrastructure/Dockerfile
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:latest
+            ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:${{ github.sha }}
 
   deploy:
-    needs: [docker, sonarqube]
+    needs: [docker, sonarqube, veracode, security-config]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: >-
+      always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+      && needs.docker.result == 'success'
+      && (needs.sonarqube.result == 'success' || needs.sonarqube.result == 'skipped')
+      && (needs.veracode.result == 'success' || needs.veracode.result == 'skipped')
+      && needs.security-config.outputs.deploy_enabled == 'true'
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
+
+      - name: Publish API package
+        run: |
+          dotnet publish src/ExpensoTrack.API/ExpensoTrack.API.csproj -c Release -o ./publish
+          cd publish
+          zip -r ../publish.zip .
 
       - name: Build Angular
         working-directory: ./frontend

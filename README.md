@@ -227,14 +227,20 @@ Add these in **Settings > Secrets and variables > Actions**:
 7. `CLOUDFRONT_DISTRIBUTION_ID` — CloudFront distribution ID
 
 ### Pipeline Stages
-1. Build .NET solution
-2. Run xUnit tests + coverage
-3. SonarQube SAST analysis
-4. Veracode security scan upload
+The workflow always runs the .NET and Angular build/test checks and publishes the
+Docker image on pushes. SonarQube, Veracode, and AWS deployment are optional
+integrations: each is enabled only when its required secrets are present. The
+workflow summary reports which integrations were enabled or skipped, so a local
+development repository can validate the application without placeholder secrets.
+
+1. Build .NET solution and Angular frontend
+2. Run xUnit tests + OpenCover coverage
+3. SonarQube SAST analysis (when configured)
+4. Veracode security scan upload (when configured)
 5. Docker build & push to GHCR
-6. Deploy API to Elastic Beanstalk
-7. Deploy Angular to S3
-8. Invalidate CloudFront cache
+6. Deploy API to Elastic Beanstalk (when AWS secrets are configured)
+7. Deploy Angular to S3 (when AWS secrets are configured)
+8. Invalidate CloudFront cache (when AWS secrets are configured)
 
 ## Security & Compliance
 
@@ -250,7 +256,7 @@ Add these in **Settings > Secrets and variables > Actions**:
 ## Testing
 
 ```bash
-dotnet test ExpensoTrack.sln --collect:"XPlat Code Coverage"
+dotnet test ExpensoTrack.sln --collect:"XPlat Code Coverage" --results-directory ./coverage -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
 ```
 
 Test categories:
